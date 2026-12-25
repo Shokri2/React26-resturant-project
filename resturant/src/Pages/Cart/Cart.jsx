@@ -1,6 +1,5 @@
 import { useContext } from "react";
-import { CartContext } from "../../Context/CartContext";
-import { UserContext } from "../../Context/UserContext";
+import { CartContext, UserContext } from "../../Context/contexts.js";
 
 import { useNavigate } from "react-router-dom";
 
@@ -20,20 +19,47 @@ import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 
+import { getImage } from "../../data/menu.js";
+import { addRecord } from "../../utils/storage.js";
 import toast from "react-hot-toast";
 
 function Cart() {
-  const { cart, removeFromCart, decreaseQuantity, addToCart } =
-    useContext(CartContext);
+  const {
+    cart,
+    removeFromCart,
+    decreaseQuantity,
+    addToCart,
+    clearCart,
+    totalPrice,
+  } = useContext(CartContext);
 
   const { user } = useContext(UserContext);
 
   const navigate = useNavigate();
 
-  const totalPrice = cart.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0,
-  );
+  const handleOrder = () => {
+    if (!user) {
+      toast.error("Please login first");
+      navigate("/login");
+      return;
+    }
+
+    addRecord("orders", {
+      userId: user.id,
+      user: user.name,
+      items: cart.map(({ id, name, price, quantity }) => ({
+        id,
+        name,
+        price,
+        quantity,
+      })),
+      total: totalPrice,
+    });
+
+    clearCart();
+    toast.success("Order placed successfully");
+    navigate("/user/dashboard");
+  };
 
   if (cart.length === 0) {
     return (
@@ -153,7 +179,7 @@ function Cart() {
             color: "#111827",
           }}
         >
-          Your Order 🛒
+          Your Order
         </Typography>
 
         {cart.map((item) => (
@@ -181,7 +207,7 @@ function Cart() {
           >
             <CardMedia
               component="img"
-              image={item.image}
+              image={getImage(item.image)}
               alt={item.name}
               sx={{
                 width: {
@@ -218,7 +244,7 @@ function Cart() {
                     fontSize: "1.1rem",
                   }}
                 >
-                  ${item.price}
+                  ${item.price.toFixed(2)}
                 </Typography>
               </Box>
 
@@ -260,17 +286,7 @@ function Cart() {
                 </Typography>
 
                 <Button
-                  onClick={() => {
-                    if (!user) {
-                      toast.error("Please login first");
-
-                      navigate("/login");
-
-                      return;
-                    }
-
-                    addToCart(item);
-                  }}
+                  onClick={() => addToCart(item.id)}
                   sx={{
                     minWidth: "45px",
                     height: "45px",
@@ -339,29 +355,7 @@ function Cart() {
 
           <Button
             variant="contained"
-            onClick={() => {
-              const orders = JSON.parse(localStorage.getItem("orders")) || [];
-
-              const newOrder = {
-                id: Date.now(),
-                items: cart,
-                total: totalPrice,
-                user: user?.name,
-                date: new Date().toLocaleString(),
-              };
-
-              orders.push(newOrder);
-
-              localStorage.setItem("orders", JSON.stringify(orders));
-
-              localStorage.removeItem("cart");
-
-              toast.success("Order placed successfully 🍕");
-
-              window.location.reload();
-
-              navigate("/");
-            }}
+            onClick={handleOrder}
             sx={{
               px: 5,
               py: 1.5,

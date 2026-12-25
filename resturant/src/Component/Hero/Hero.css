@@ -16,7 +16,6 @@
   color: #ffffff;
 }
 
-
 .container h1 {
   position: absolute;
   top: 30%;
@@ -38,7 +37,6 @@
   width: 80%;
 }
 
-
 @media (max-width: 600px) {
   .container {
     height: 70vh;
@@ -55,7 +53,6 @@
     width: 90%;
   }
 }
-
 
 @media (max-width: 900px) {
   .container {

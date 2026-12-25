@@ -13,18 +13,19 @@ import LockIcon from "@mui/icons-material/Lock";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 
 import { useState, useContext } from "react";
-import { UserContext } from "../../Context/UserContext.jsx";
+import { UserContext } from "../../Context/contexts.js";
 import { useNavigate } from "react-router-dom";
-import bgImage from "../../assets/login2.png";
+import bgImage from "../../assets/login2.webp";
 function Login() {
-  const { login } = useContext(UserContext);
+  const { login, loginAsDemoAdmin } = useContext(UserContext);
 
   const [password, setPassword] = useState("");
   const [email, setEmail] = useState("");
 
   const navigate = useNavigate();
 
-  const handleLogin = () => {
+  const handleLogin = (e) => {
+    e.preventDefault();
     login(email, password);
   };
 
@@ -95,10 +96,12 @@ function Login() {
               mb: 4,
             }}
           >
-            Login to continue ordering your favorite food 
+            Login to continue ordering your favorite food
           </Typography>
 
           <Box
+            component="form"
+            onSubmit={handleLogin}
             sx={{
               display: "flex",
               flexDirection: "column",
@@ -144,7 +147,7 @@ function Login() {
             />
 
             <TextField
-              label="Pass"
+              label="Password"
               type="password"
               fullWidth
               variant="filled"
@@ -189,7 +192,7 @@ function Login() {
             <Button
               variant="contained"
               size="large"
-              onClick={handleLogin}
+              type="submit"
               sx={{
                 mt: 2,
                 py: 1.5,
@@ -206,6 +209,10 @@ function Login() {
               }}
             >
               Login
+            </Button>
+
+            <Button onClick={loginAsDemoAdmin} sx={{ color: "#fdba74" }}>
+              Try the admin panel (demo)
             </Button>
           </Box>
         </Paper>

@@ -10,14 +10,16 @@ import {
 
 import Navbar from "../../Component/Navbar/Navbar";
 
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { UserContext } from "../../Context/contexts.js";
+import { addRecord } from "../../utils/storage.js";
 
 import toast from "react-hot-toast";
 
-// ✅ صورة الخلفية
-import bgImage from "../../assets/resv.jpeg";
+import bgImage from "../../assets/resv.webp";
 
 function Res() {
+  const { user } = useContext(UserContext);
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -40,16 +42,12 @@ function Res() {
       return;
     }
 
-    const stored = JSON.parse(localStorage.getItem("reservations")) || [];
+    if (new Date(`${formData.date}T${formData.time}`) < new Date()) {
+      toast.error("Please choose a time in the future");
+      return;
+    }
 
-    const newReservation = {
-      id: stored.length + 1,
-      ...formData,
-    };
-
-    const updated = [...stored, newReservation];
-
-    localStorage.setItem("reservations", JSON.stringify(updated));
+    addRecord("reservations", { ...formData, userId: user?.id });
 
     setFormData({
       name: "",
@@ -59,7 +57,7 @@ function Res() {
       guests: "",
     });
 
-    toast.success("Table reserved successfully 🍽️");
+    toast.success("Table reserved successfully");
   };
 
   return (
@@ -70,7 +68,6 @@ function Res() {
         sx={{
           minHeight: "100vh",
 
-          // ✅ الخلفية
           backgroundImage: `
             linear-gradient(
               rgba(0,0,0,0.7),
@@ -275,7 +272,7 @@ function Res() {
               >
                 {[1, 2, 3, 4, 5, 6].map((num) => (
                   <MenuItem key={num} value={num}>
-                    {num} People
+                    {num} {num === 1 ? "person" : "people"}
                   </MenuItem>
                 ))}
               </TextField>

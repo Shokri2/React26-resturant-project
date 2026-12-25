@@ -1,40 +1,34 @@
-import { useState, createContext } from "react";
-
-export const CartContext = createContext();
+import { useContext, useEffect, useState } from "react";
+import { CartContext, MenuContext } from "./contexts.js";
+import { readJson, writeJson } from "../utils/storage.js";
 
 export const CartProvider = ({ children }) => {
-  const [cart, setCart] = useState([]);
+  const { menu } = useContext(MenuContext);
+  // Only ids and quantities are saved: { [id]: quantity }
+  const [quantities, setQuantities] = useState(() => readJson("cart", {}));
 
-  const addToCart = (item) => {
-    setCart((prev) => {
-      const existed = prev.find((x) => x.id === item.id);
+  useEffect(() => {
+    writeJson("cart", quantities);
+  }, [quantities]);
 
-      if (existed) {
-        return prev.map((x) =>
-          x.id === item.id ? { ...x, quantity: x.quantity + 1 } : x,
-        );
-      } else {
-        return [...prev, { ...item, quantity: 1 }];
-      }
+  // Names and prices always come from the menu, so the cart shows current prices
+  const cart = menu
+    .filter((item) => quantities[item.id] > 0)
+    .map((item) => ({ ...item, quantity: quantities[item.id] }));
+
+  const change = (id, step) =>
+    setQuantities((prev) => {
+      const { [id]: current = 0, ...rest } = prev;
+      const next = current + step;
+
+      return next > 0 ? { ...prev, [id]: next } : rest;
     });
-  };
 
-  const removeFromCart = (id) => {
-    setCart((prev) => prev.filter((item) => item.id !== id));
-  };
+  const removeFromCart = (id) => change(id, -Infinity);
 
-  const decreaseQuantity = (id) => {
-    setCart((prev) =>
-      prev
-        .map((item) =>
-          item.id === id ? { ...item, quantity: item.quantity - 1 } : item,
-        )
-        .filter((item) => item.quantity > 0),
-    );
-  };
-
+  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = cart.reduce(
-    (total, item) => total + item.price * item.quantity,
+    (sum, item) => sum + item.price * item.quantity,
     0,
   );
 
@@ -42,10 +36,12 @@ export const CartProvider = ({ children }) => {
     <CartContext.Provider
       value={{
         cart,
-        addToCart,
-        removeFromCart,
-        decreaseQuantity,
+        totalItems,
         totalPrice,
+        addToCart: (id, quantity = 1) => change(id, quantity),
+        decreaseQuantity: (id) => change(id, -1),
+        removeFromCart,
+        clearCart: () => setQuantities({}),
       }}
     >
       {children}

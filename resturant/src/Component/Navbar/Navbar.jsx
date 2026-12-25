@@ -1,8 +1,7 @@
 import { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Theme from "../../Theme/Theme.jsx";
-import { UserContext } from "../../Context/UserContext.jsx";
-import { Link } from "react-router-dom";
+import { UserContext } from "../../Context/contexts.js";
 import CartIcon from "../../Pages/CartIcon/CartIcon.jsx";
 import {
   AppBar,
@@ -22,12 +21,11 @@ function Navbar() {
   const { logout, user } = useContext(UserContext);
   const navigate = useNavigate();
 
-  const role = user?.role;
   const [open, setOpen] = useState(false);
 
-  const handleLogout = () => {
-    logout();
-    navigate("/");
+  const go = (path) => {
+    setOpen(false);
+    navigate(path);
   };
 
   return (
@@ -69,7 +67,7 @@ function Navbar() {
                 Home
               </Button>
               <Button
-                onClick={() => navigate("/reservations ")}
+                onClick={() => navigate("/reservations")}
                 sx={{
                   color: "#333",
                   fontSize: "16px",
@@ -91,17 +89,21 @@ function Navbar() {
                 Contact
               </Button>
 
-              {role === "admin" ? (
-                <Button onClick={() => navigate("/admin/manage-menu")}>
-                  Manage Menu
-                </Button>
-              ) : (
-                <Button onClick={() => navigate("/menu")}>Menu</Button>
-              )}
+              <Button
+                onClick={() => navigate("/menu")}
+                sx={{
+                  color: "#333",
+                  fontSize: "16px",
+                  fontWeight: "bold",
+                  textTransform: "none",
+                }}
+              >
+                Menu
+              </Button>
               <CartIcon />
             </Box>
 
-            <IconButton onClick={() => setOpen(true)}>
+            <IconButton aria-label="Open menu" onClick={() => setOpen(true)}>
               <MenuIcon />
             </IconButton>
           </Toolbar>
@@ -118,31 +120,44 @@ function Navbar() {
             gap: 2,
           }}
         >
+          {/* These links are hidden from the top bar on small screens */}
+          <Box sx={{ display: { xs: "grid", md: "none" }, gap: 1 }}>
+            <Button onClick={() => go("/")}>Home</Button>
+            <Button onClick={() => go("/menu")}>Menu</Button>
+            <Button onClick={() => go("/reservations")}>Reservations</Button>
+            <Button onClick={() => go("/contact")}>Contact</Button>
+            <Button onClick={() => go("/cart")}>Cart</Button>
+            <Divider />
+          </Box>
+
           <Typography variant="h6">Account</Typography>
 
           {user ? (
-            <Button variant="contained" color="error" onClick={handleLogout}>
-              Logout
-            </Button>
+            <>
+              <Typography>{user.name}</Typography>
+              <Button
+                variant="outlined"
+                onClick={() =>
+                  go(
+                    user.role === "admin"
+                      ? "/admin/dashboard"
+                      : "/user/dashboard",
+                  )
+                }
+              >
+                {user.role === "admin" ? "Admin panel" : "My orders"}
+              </Button>
+              <Button variant="contained" color="error" onClick={logout}>
+                Logout
+              </Button>
+            </>
           ) : (
             <>
-              <Button
-                variant="contained"
-                onClick={() => {
-                  navigate("/login");
-                  setOpen(false);
-                }}
-              >
+              <Button variant="contained" onClick={() => go("/login")}>
                 Login
               </Button>
 
-              <Button
-                variant="outlined"
-                onClick={() => {
-                  navigate("/register");
-                  setOpen(false);
-                }}
-              >
+              <Button variant="outlined" onClick={() => go("/register")}>
                 Register
               </Button>
             </>

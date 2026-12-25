@@ -14,10 +14,10 @@ import LockIcon from "@mui/icons-material/Lock";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 
 import { useState, useContext } from "react";
-import { UserContext } from "../../Context/UserContext.jsx";
+import { UserContext } from "../../Context/contexts.js";
 import { useNavigate } from "react-router-dom";
 
-import bgImage from "../../assets/register.png";
+import bgImage from "../../assets/register.webp";
 
 function Register() {
   const [userData, setUserData] = useState({
@@ -30,18 +30,10 @@ function Register() {
 
   const navigate = useNavigate();
 
-const handleRegister = () => {
-  register({
-    ...userData,
-    role: "user",
-  });
-
-  setUserData({
-    name: "",
-    email: "",
-    password: "",
-  });
-};
+  const handleRegister = (e) => {
+    e.preventDefault();
+    register(userData);
+  };
 
   return (
     <Box
@@ -111,10 +103,12 @@ const handleRegister = () => {
               mb: 4,
             }}
           >
-            Join us and order your favorite food 
+            Join us and order your favorite food
           </Typography>
 
           <Box
+            component="form"
+            onSubmit={handleRegister}
             sx={{
               display: "flex",
               flexDirection: "column",
@@ -275,7 +269,7 @@ const handleRegister = () => {
             <Button
               variant="contained"
               size="large"
-              onClick={handleRegister}
+              type="submit"
               sx={{
                 mt: 2,
                 py: 1.5,
