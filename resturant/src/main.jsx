@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { CartProvider } from "./Context/CartContext.jsx";
+import { MenuProvider } from "./Context/MenuContext.jsx";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.jsx";
@@ -9,10 +10,12 @@ createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
       <UserProvider>
-        <CartProvider>
-          <App />
-        </CartProvider>
+        <MenuProvider>
+          <CartProvider>
+            <App />
+          </CartProvider>
+        </MenuProvider>
       </UserProvider>
     </BrowserRouter>
-  </StrictMode>
+  </StrictMode>,
 );

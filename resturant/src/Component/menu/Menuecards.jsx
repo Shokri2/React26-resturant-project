@@ -13,39 +13,32 @@ import { useState, useContext } from "react";
 
 import { useNavigate } from "react-router-dom";
 
-import { CartContext } from "../../Context/CartContext.jsx";
+import { CartContext, UserContext } from "../../Context/contexts.js";
+
+import { getImage } from "../../data/menu.js";
 
 import toast from "react-hot-toast";
 
-function Menuecards({ id, name, descraption, image, price }) {
+function Menuecards({ id, name, description, image, price }) {
   const navigate = useNavigate();
 
   const [open, setOpen] = useState(false);
 
+  const { user } = useContext(UserContext);
+
   const { cart, addToCart, decreaseQuantity } = useContext(CartContext);
 
-  const handleView = () => {
-    navigate("/view-details", {
-      state: { id, name, descraption, image, price },
-    });
-  };
+  const handleView = () => navigate(`/menu/${id}`);
 
   const handleOpen = () => {
-    const currentUser = localStorage.getItem("currentrUsers");
-
-    if (!currentUser) {
+    if (!user) {
       toast.error("Please login first");
-
       navigate("/login");
-
       return;
     }
 
+    addToCart(id);
     setOpen(true);
-
-    addToCart({ id, name, price, image });
-
-    toast.success(`${name} added to cart 🍕`);
   };
 
   const handleClose = () => {
@@ -72,7 +65,8 @@ function Menuecards({ id, name, descraption, image, price }) {
         <Box sx={{ overflow: "hidden" }}>
           <CardMedia
             component="img"
-            image={image}
+            image={getImage(image)}
+            alt={name}
             height="220"
             sx={{
               transition: "0.4s",
@@ -103,7 +97,7 @@ function Menuecards({ id, name, descraption, image, price }) {
               minHeight: "40px",
             }}
           >
-            {descraption}
+            {description}
           </Typography>
 
           {/* ✅ السعر بني فاتح */}
@@ -115,7 +109,7 @@ function Menuecards({ id, name, descraption, image, price }) {
               fontWeight: "bold",
             }}
           >
-            ${price}
+            ${price.toFixed(2)}
           </Typography>
         </CardContent>
 
@@ -169,7 +163,7 @@ function Menuecards({ id, name, descraption, image, price }) {
       <Modal open={open} onClose={handleClose}>
         <Box
           sx={{
-            width: 400,
+            width: "min(400px, 90vw)",
             margin: "150px auto",
             padding: "40px",
             bgcolor: "white",
@@ -189,7 +183,7 @@ function Menuecards({ id, name, descraption, image, price }) {
               fontWeight: "bold",
             }}
           >
-            Price: ${price}
+            Price: ${price.toFixed(2)}
           </Typography>
 
           <Box
@@ -222,19 +216,7 @@ function Menuecards({ id, name, descraption, image, price }) {
             </Typography>
 
             <Button
-              onClick={() => {
-                const currentUser = localStorage.getItem("currentrUsers");
-
-                if (!currentUser) {
-                  toast.error("Please login first");
-
-                  navigate("/login");
-
-                  return;
-                }
-
-                addToCart({ id, name, price, image });
-              }}
+              onClick={() => addToCart(id)}
               variant="contained"
               sx={{
                 backgroundColor: "#b08968",

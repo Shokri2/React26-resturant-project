@@ -10,27 +10,35 @@ import {
 
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useContext, useState } from "react";
-import { CartContext } from "../../Context/CartContext";
+import {
+  CartContext,
+  MenuContext,
+  UserContext,
+} from "../../Context/contexts.js";
+import toast from "react-hot-toast";
+import { getImage } from "../../data/menu.js";
 import Navbar from "../../Component/Navbar/Navbar";
 
 function Viewitem() {
-  const location = useLocation();
+  const { id } = useParams();
   const navigate = useNavigate();
   const { addToCart } = useContext(CartContext);
+  const { menu } = useContext(MenuContext);
+  const { user } = useContext(UserContext);
 
-  const { id, name, descraption, image, price } = location.state || {};
+  const item = menu.find((entry) => entry.id === id);
 
   const [qty, setQty] = useState(1);
 
-  if (!name) {
+  if (!item) {
     return (
       <>
         <Navbar />
         <Container sx={{ py: 10, textAlign: "center" }}>
-          <Typography>No item data found</Typography>
-          <Button sx={{ mt: 3 }} onClick={() => navigate("/")}>
+          <Typography>This item is no longer on the menu</Typography>
+          <Button sx={{ mt: 3 }} onClick={() => navigate("/menu")}>
             Go Back
           </Button>
         </Container>
@@ -38,11 +46,24 @@ function Viewitem() {
     );
   }
 
+  const { name, description, image, price } = item;
+
+  const handleAdd = () => {
+    if (!user) {
+      toast.error("Please login first");
+      navigate("/login");
+      return;
+    }
+
+    addToCart(id, qty);
+    toast.success(`${qty} x ${name} added to cart`);
+  };
+
   return (
     <>
       <Navbar />
 
-      {/* 🔥 BACKGROUND UPDATED */}
+      {/* BACKGROUND */}
       <Box
         sx={{
           minHeight: "100vh",
@@ -54,11 +75,12 @@ function Viewitem() {
           <Paper sx={{ p: 4, borderRadius: 5, boxShadow: 3 }}>
             <Grid container spacing={4}>
               {/* IMAGE */}
-              <Grid item xs={12} md={6}>
+              <Grid size={{ xs: 12, md: 6 }}>
                 <Box sx={{ position: "relative" }}>
                   <Box
                     component="img"
-                    src={image}
+                    src={getImage(image)}
+                    alt={name}
                     sx={{
                       width: "100%",
                       height: 280,
@@ -66,27 +88,11 @@ function Viewitem() {
                       borderRadius: 4,
                     }}
                   />
-
-                  <Box sx={{ display: "flex", gap: 1, mt: 2 }}>
-                    {[image, image, image].map((img, i) => (
-                      <Box
-                        key={i}
-                        component="img"
-                        src={img}
-                        sx={{
-                          width: 70,
-                          height: 70,
-                          objectFit: "cover",
-                          borderRadius: 2,
-                        }}
-                      />
-                    ))}
-                  </Box>
                 </Box>
               </Grid>
 
               {/* CONTENT */}
-              <Grid item xs={12} md={6}>
+              <Grid size={{ xs: 12, md: 6 }}>
                 <Typography variant="h4" fontWeight="bold">
                   {name}
                 </Typography>
@@ -95,24 +101,12 @@ function Viewitem() {
                   variant="h4"
                   sx={{ mt: 2, color: "#ff6f00", fontWeight: "bold" }}
                 >
-                  {price}$
+                  ${price.toFixed(2)}
                 </Typography>
-
-                <Box sx={{ mt: 2 }}>
-                  <Typography>Preparation Time: 20 - 30 min</Typography>
-                  <Typography>Category: Fast Food</Typography>
-                </Box>
 
                 <Typography sx={{ mt: 2, color: "text.secondary" }}>
-                  {descraption}
+                  {description}
                 </Typography>
-
-                <Box sx={{ mt: 3 }}>
-                  <Typography fontWeight="bold">Ingredients:</Typography>
-                  <Typography>- Chicken</Typography>
-                  <Typography>- Cheese</Typography>
-                  <Typography>- Special Sauce</Typography>
-                </Box>
 
                 {/* QTY */}
                 <Box
@@ -123,7 +117,11 @@ function Viewitem() {
                     size="small"
                     type="number"
                     value={qty}
-                    onChange={(e) => setQty(Number(e.target.value))}
+                    onChange={(e) =>
+                      setQty(
+                        Math.max(1, Math.floor(Number(e.target.value)) || 1),
+                      )
+                    }
                     sx={{ width: 80 }}
                   />
                 </Box>
@@ -139,15 +137,12 @@ function Viewitem() {
                       px: 3,
                       "&:hover": { backgroundColor: "#e65c00" },
                     }}
-                    onClick={() => {
-                      addToCart({ id, name, image, price, qty });
-                      alert("Added to cart 🛒");
-                    }}
+                    onClick={handleAdd}
                   >
                     Add to Cart
                   </Button>
 
-                  <Button onClick={() => navigate("/")}>Back</Button>
+                  <Button onClick={() => navigate("/menu")}>Back</Button>
                 </Box>
               </Grid>
             </Grid>

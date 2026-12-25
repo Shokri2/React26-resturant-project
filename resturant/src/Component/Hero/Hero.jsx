@@ -1,11 +1,10 @@
 import "./Hero.css";
-// import videohero from "../../assets/video-1.mp4";
-import image1 from "../../assets/image1.jpeg";
+import image1 from "../../assets/image1.webp";
 function Hero() {
   return (
     <>
       <div className="container">
-        <img src={image1} alt="ss" />
+        <img src={image1} alt="Grilled steak" />
         <div className="write">
           <h1>SteakHouse</h1>
           <p>

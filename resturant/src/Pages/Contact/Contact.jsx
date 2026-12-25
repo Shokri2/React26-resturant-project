@@ -8,6 +8,7 @@ import {
 } from "@mui/material";
 import Navbar from "../../Component/Navbar/Navbar";
 import { useState } from "react";
+import { addRecord } from "../../utils/storage.js";
 import toast from "react-hot-toast";
 
 function Contact() {
@@ -26,16 +27,7 @@ function Contact() {
       return;
     }
 
-    const storedMessages = JSON.parse(localStorage.getItem("messages")) || [];
-
-    const newMessage = {
-      id: storedMessages.length + 1,
-      ...messageData,
-    };
-
-    const updatedMessages = [...storedMessages, newMessage];
-
-    localStorage.setItem("messages", JSON.stringify(updatedMessages));
+    addRecord("messages", messageData);
 
     setMessageData({
       name: "",
@@ -44,7 +36,7 @@ function Contact() {
       message: "",
     });
 
-    toast.success("Message sent successfully ✅");
+    toast.success("Message sent successfully");
   };
 
   return (

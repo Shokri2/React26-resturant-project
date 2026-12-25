@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { UserContext } from "../../Context/UserContext";
+import { UserContext } from "../../Context/contexts.js";
 
 import {
   Box,
@@ -19,25 +19,33 @@ import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import PeopleIcon from "@mui/icons-material/People";
 import FeedbackIcon from "@mui/icons-material/Feedback";
 import LogoutIcon from "@mui/icons-material/Logout";
+import HomeIcon from "@mui/icons-material/Home";
+import ReceiptIcon from "@mui/icons-material/Receipt";
+import EventIcon from "@mui/icons-material/Event";
+import { useNavigate } from "react-router-dom";
 
-function Sidebar({ open, toggleSideBar, setSelectedPage }){
+const links = [
+  { key: "dashboard", label: "Dashboard", icon: <DashboardIcon /> },
+  { key: "menu", label: "Manage menu", icon: <RestaurantMenuIcon /> },
+  { key: "orders", label: "Orders", icon: <ReceiptIcon /> },
+  { key: "reservations", label: "Reservations", icon: <EventIcon /> },
+  { key: "users", label: "Users", icon: <PeopleIcon /> },
+  { key: "messages", label: "Messages", icon: <FeedbackIcon /> },
+];
+
+function Sidebar({ open, toggleSideBar, page, setPage }) {
+  const navigate = useNavigate();
   const { user, logout } = useContext(UserContext);
 
   const theme = useTheme();
 
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
-  const role = user?.role;
-
-  if (role !== "admin") {
-    return null;
-  }
-
   const menuItemStyle = {
     borderRadius: 2,
     mb: 1,
 
-    "&:hover": {
+    "&:hover, &.Mui-selected, &.Mui-selected:hover": {
       backgroundColor: "#ffffff22",
     },
   };
@@ -83,36 +91,27 @@ function Sidebar({ open, toggleSideBar, setSelectedPage }){
       </Typography>
 
       <List>
-        <ListItemButton sx={menuItemStyle}>
+        {links.map(({ key, label, icon }) => (
+          <ListItemButton
+            key={key}
+            selected={page === key}
+            onClick={() => {
+              setPage(key);
+              if (isMobile) toggleSideBar();
+            }}
+            sx={menuItemStyle}
+          >
+            <ListItemIcon sx={{ color: "#fff" }}>{icon}</ListItemIcon>
+            <ListItemText primary={label} />
+          </ListItemButton>
+        ))}
+
+        <ListItemButton onClick={() => navigate("/")} sx={menuItemStyle}>
           <ListItemIcon sx={{ color: "#fff" }}>
-            <DashboardIcon />
+            <HomeIcon />
           </ListItemIcon>
 
-          <ListItemText primary="Dashboard" />
-        </ListItemButton>
-
-        <ListItemButton sx={menuItemStyle}>
-          <ListItemIcon sx={{ color: "#fff" }}>
-            <RestaurantMenuIcon />
-          </ListItemIcon>
-
-          <ListItemText primary="Menu Manage" />
-        </ListItemButton>
-
-        <ListItemButton sx={menuItemStyle}>
-          <ListItemIcon sx={{ color: "#fff" }}>
-            <PeopleIcon />
-          </ListItemIcon>
-
-          <ListItemText primary="Users" />
-        </ListItemButton>
-
-        <ListItemButton sx={menuItemStyle}>
-          <ListItemIcon sx={{ color: "#fff" }}>
-            <FeedbackIcon />
-          </ListItemIcon>
-
-          <ListItemText primary="Feedbacks" />
+          <ListItemText primary="View website" />
         </ListItemButton>
 
         <ListItemButton onClick={logout} sx={menuItemStyle}>

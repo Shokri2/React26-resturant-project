@@ -1,35 +1,52 @@
 import "./App.css";
-import LandingPage from "./Pages/LandingPage/LandingPage.jsx";
-import { Routes, Route } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
-import Register from "./Component/Auth/Register.jsx";
-import ViewItem from "./Component/menu/Viewitem.jsx";
-import Login from "./Component/Auth/Login.jsx";
-import AdminDashboard from "./Pages/Admin/AdminDashboard.jsx";
-import Dashboard from "./Component/User/Dashboard/Dashboard.jsx";
-import MenueManage from "./Component/Admin/Manage/MenuMange.jsx";
-import Contact from "./Pages/Contact/Contact.jsx";
-import Res from "./Pages/Reserv/Res.jsx"; 
-import Menuelist from "./Component/menu/Menuelist.jsx";
-import Cart from "./Pages/Cart/Cart.jsx";
+import LandingPage from "./Pages/LandingPage/LandingPage.jsx";
+import ProtectedRoute from "./Component/Routes/ProtectedRoute.jsx";
+
+// Loaded only when the page is opened
+const Register = lazy(() => import("./Component/Auth/Register.jsx"));
+const Login = lazy(() => import("./Component/Auth/Login.jsx"));
+const MenuPage = lazy(() => import("./Pages/Menu/MenuPage.jsx"));
+const ViewItem = lazy(() => import("./Component/menu/Viewitem.jsx"));
+const Cart = lazy(() => import("./Pages/Cart/Cart.jsx"));
+const Contact = lazy(() => import("./Pages/Contact/Contact.jsx"));
+const Reservations = lazy(() => import("./Pages/Reserv/Res.jsx"));
+const UserDashboard = lazy(
+  () => import("./Component/User/Dashboard/Dashboard.jsx"),
+);
+const AdminDashboard = lazy(
+  () => import("./Component/Admin/Dashboard/Dashboard.jsx"),
+);
+
 function App() {
   return (
     <>
       <Toaster position="top-center" />
 
-      <Routes>
-        <Route path="/cart" element={<Cart />} />
-        <Route path="reservations" element={<Res />} />
-        <Route path="menu" element={<Menuelist />} />
-        <Route path="/" element={<LandingPage />} />
-        <Route path="contact" element={<Contact />} />
-        <Route path="/view-details" element={<ViewItem />} />
-        <Route path="/admin/dashboard" element={<AdminDashboard />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/admin/manage-menu" element={<MenueManage />} />
-        <Route path="/user/dashboard" element={<Dashboard />} />
-      </Routes>
+      <Suspense fallback={null}>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/menu" element={<MenuPage />} />
+          <Route path="/menu/:id" element={<ViewItem />} />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/reservations" element={<Reservations />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/login" element={<Login />} />
+
+          <Route element={<ProtectedRoute />}>
+            <Route path="/user/dashboard" element={<UserDashboard />} />
+          </Route>
+
+          <Route element={<ProtectedRoute role="admin" />}>
+            <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
     </>
   );
 }

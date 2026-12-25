@@ -15,17 +15,15 @@ A restaurant website built with React 19 and Material UI. Visitors can browse th
 
 ## Features
 
-- **Landing page** with a video hero, an "Our story" section and an about section
-- **Menu**: browse dishes as cards and open a details page for each item
-- **Cart**: add and remove items and place an order, with a cart icon that shows the item count
-- **Table reservations**: booking form for reserving a table
-- **Contact form**: messages are saved for the admin
-- **Authentication**: register and log in, with separate user and admin dashboards
-- **Admin panel**: manage menu items from the admin dashboard
-- **Global state** with React Context (`UserContext`, `CartContext`)
-- **Custom MUI theme** and toast notifications
+- **Landing page** with a hero image, an "Our story" section and the menu
+- **Menu**: browse dishes as cards, each with its own page
+- **Cart**: saved between visits, always uses the current menu prices
+- **Table reservations** and **contact form**, both shown to the admin
+- **Accounts**: register, log in, and see your own orders and reservations
+- **Admin panel**: overview, menu management (changes appear on the site), orders, reservations, users and messages. Use "Try the admin panel (demo)" on the login page
+- **Passwords** are stored as salted PBKDF2 hashes, never as text
 
-> Data (users, cart, orders, reservations and messages) is stored in the browser's `localStorage`, so the project runs as a pure frontend app with no backend.
+> Data (users, cart, orders, reservations and messages) is stored in the browser's `localStorage`, so the project runs as a pure frontend app with no backend. This also means roles are checked in the browser only: it's a demo, not real access control.
 
 ## Pages
 
@@ -33,13 +31,13 @@ A restaurant website built with React 19 and Material UI. Visitors can browse th
 |---|---|
 | `/` | Landing page |
 | `/menu` | Menu list |
-| `/view-details` | Dish details |
+| `/menu/:id` | Dish details |
 | `/cart` | Cart and checkout |
 | `/reservations` | Table reservation |
 | `/contact` | Contact us |
 | `/register`, `/login` | Authentication |
-| `/user/dashboard` | User dashboard |
-| `/admin/dashboard`, `/admin/manage-menu` | Admin dashboard and menu management |
+| `/user/dashboard` | My orders and reservations |
+| `/admin/dashboard` | Admin panel |
 
 ## Tech stack
 
@@ -51,9 +49,11 @@ React 19 · Vite · Material UI · React Router 7 · React Context · React Hot 
 resturant/src/
 ├── Component/   # Navbar, Hero, About, Menu, Auth, Admin, User, Footer ...
 ├── Pages/       # LandingPage, Cart, Contact, Reservations, Admin
-├── Context/     # UserContext, CartContext
+├── Context/     # User, menu and cart state
+├── data/        # Default menu
+├── utils/       # Storage and password helpers
 ├── Theme/       # MUI theme
-└── assets/      # Images and videos
+└── assets/      # Images
 ```
 
 ## Getting started
@@ -66,6 +66,8 @@ npm run dev
 ```
 
 Then open `http://localhost:5173`.
+
+Run the tests with `npm test`.
 
 ## Author
 

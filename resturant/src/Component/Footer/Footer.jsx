@@ -17,7 +17,7 @@ function Footer() {
       >
         <Container>
           <Grid container spacing={4}>
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
               <Typography variant="h6" fontWeight="bold" gutterBottom>
                 Steak House
               </Typography>
@@ -27,7 +27,7 @@ function Footer() {
               </Typography>
             </Grid>
 
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
               <Typography variant="h6" fontWeight="bold" gutterBottom>
                 Contact Us
               </Typography>

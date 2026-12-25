@@ -1,35 +1,39 @@
-import { Container, Box } from "@mui/material";
-import Sidebar from "../../Sidebar/Sidebar.jsx";
-import { useState } from "react";
-import About from "../../About/About.jsx";
-import Menu from "../Menu/Menue.jsx";
+import { Box, Container } from "@mui/material";
+import { useContext } from "react";
+import { UserContext } from "../../../Context/contexts.js";
+import { readJson } from "../../../utils/storage.js";
+import { orderColumns, reservationColumns } from "../../../utils/columns.js";
+import RecordsTable from "../../Admin/Panels/RecordsTable.jsx";
 import Navbar from "../../Navbar/Navbar.jsx";
-function Dashboard() {
-  const [open, setOpen] = useState(false);
 
-  const toggleSideBar = () => {
-    setOpen(!open);
-  };
+export default function Dashboard() {
+  const { user } = useContext(UserContext);
+  const own = (key) =>
+    readJson(key, []).filter((row) => row.userId === user.id);
+
   return (
     <>
-      <Box
-        sx={{
-          p: 0,
-          margin: 0,
-          display: "flex",
-          flexDirection: "row",
-          justifyContent: "space-evenly",
-          width: "100%",
-        }}
-      >
-        <Sidebar open={open} toggleSideBar={toggleSideBar} />
-        <Box>
-          <Navbar />
-          <Menu />
-        </Box>
+      <Navbar />
+      <Box sx={{ minHeight: "100vh", background: "#f8fafc", py: 6 }}>
+        <Container sx={{ display: "grid", gap: 6 }}>
+          <Box>
+            <RecordsTable
+              title="My orders"
+              empty="You have no orders yet"
+              rows={own("orders")}
+              columns={orderColumns}
+            />
+          </Box>
+          <Box>
+            <RecordsTable
+              title="My reservations"
+              empty="You have no reservations yet"
+              rows={own("reservations")}
+              columns={reservationColumns}
+            />
+          </Box>
+        </Container>
       </Box>
     </>
   );
 }
-
-export default Dashboard;

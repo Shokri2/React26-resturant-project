@@ -1,6 +1,6 @@
 import "./About.css";
-import kitchenImg from "../../assets/ourstory-kitchin.jpeg";
-import outsideImg from "../../assets/ourstory-outside.jpeg";
+import kitchenImg from "../../assets/ourstory-kitchin.webp";
+import outsideImg from "../../assets/ourstory-outside.webp";
 import { Container, Typography, Box } from "@mui/material";
 
 function About() {
@@ -11,7 +11,6 @@ function About() {
         variant="h2"
         align="center"
         sx={{
-       
           mb: 4,
         }}
       >
@@ -50,6 +49,7 @@ function About() {
           alt="Kitchen"
           sx={{
             width: "400px",
+            maxWidth: "100%",
             borderRadius: "15px",
             boxShadow: "0 10px 30px rgba(0,0,0,0.1)",
           }}
@@ -61,6 +61,7 @@ function About() {
           alt="Outside"
           sx={{
             width: "400px",
+            maxWidth: "100%",
             borderRadius: "15px",
             boxShadow: "0 10px 30px rgba(0,0,0,0.1)",
           }}

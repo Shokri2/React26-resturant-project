@@ -1,332 +1,157 @@
 import {
   Avatar,
+  Box,
   Button,
-  Container,
-  Paper,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   TextField,
   Typography,
 } from "@mui/material";
-
-import { useState } from "react";
+import { useContext, useState } from "react";
 import toast from "react-hot-toast";
+import { MenuContext } from "../../../Context/contexts.js";
+import { getImage } from "../../../data/menu.js";
+import RecordsTable from "../Panels/RecordsTable.jsx";
 
-function MenuManage() {
-  const [pizzaMenu, setPizzaMenu] = useState([
-    {
-      id: 1,
-      name: "Margherita",
-      description: "Classic pizza with fresh mozzarella, tomatoes, and basil.",
-      image: "./src/assets/pizza1.jpg",
-      price: 10.99,
-      quantity: 10,
-    },
-    {
-      id: 2,
-      name: "Pepperoni",
-      description: "Spicy pepperoni slices on a tomato sauce base.",
-      image: "./src/assets/pizza2.jpg",
-      price: 10.99,
-      quantity: 10,
-    },
-  ]);
+const emptyItem = { name: "", description: "", image: "", price: "" };
 
-  const [editeId, setEditId] = useState(null);
+const fields = [
+  { name: "name", label: "Name" },
+  { name: "description", label: "Description" },
+  { name: "image", label: "Image URL" },
+  { name: "price", label: "Price", type: "number" },
+];
 
-  const [updateItem, setUpdateItem] = useState({
-    name: "",
-    image: "",
-    description: "",
-    price: "",
-    quantity: "",
-  });
+export default function MenuManage() {
+  const { menu, addItem, updateItem, deleteItem, resetMenu } =
+    useContext(MenuContext);
+  // null: closed, item without id: new item, item with id: editing
+  const [form, setForm] = useState(null);
 
-  const [open, setOpen] = useState(false);
-  const [newItem, setNewItem] = useState({});
+  const handleSubmit = (e) => {
+    e.preventDefault();
 
-  // ➕ ADD ITEM
-  const handleSave = () => {
-    if (
-      !newItem.name ||
-      !newItem.image ||
-      !newItem.description ||
-      !newItem.price ||
-      !newItem.quantity
-    ) {
-      toast.error("Please fill all fields");
+    const price = Number(form.price);
+
+    if (!(price > 0)) {
+      toast.error("Price must be more than 0");
       return;
     }
 
-    setPizzaMenu([...pizzaMenu, { id: pizzaMenu.length + 1, ...newItem }]);
+    const item = { ...form, price };
 
-    toast.success("Added successfully");
-    setNewItem({});
-    setOpen(false);
-  };
-
-  // 🗑 DELETE
-  const handleDelete = (id) => {
-    setPizzaMenu(pizzaMenu.filter((item) => item.id !== id));
-    toast.success("Deleted successfully");
-  };
-
-  // ✏️ OPEN EDIT
-  const handleUpdate = (pizza) => {
-    setEditId(pizza.id);
-    setUpdateItem(pizza); // مهم جداً
-  };
-
-  // 💾 SAVE UPDATE
-  const handleSaveUpdate = () => {
-    if (
-      !updateItem.name ||
-      !updateItem.image ||
-      !updateItem.description ||
-      !updateItem.price ||
-      !updateItem.quantity
-    ) {
-      toast.error("Please fill all fields");
-      return;
+    if (form.id) {
+      updateItem(form.id, item);
+      toast.success("Item updated");
+    } else {
+      addItem(item);
+      toast.success("Item added");
     }
 
-    const updatedMenu = pizzaMenu.map((pizza) =>
-      pizza.id === editeId ? { ...pizza, ...updateItem } : pizza,
-    );
+    setForm(null);
+  };
 
-    setPizzaMenu(updatedMenu);
+  const handleDelete = (item) => {
+    if (window.confirm(`Delete "${item.name}"?`)) {
+      deleteItem(item.id);
+      toast.success("Item deleted");
+    }
+  };
 
-    toast.success("Updated successfully");
-
-    setEditId(null);
-    setUpdateItem({
-      name: "",
-      image: "",
-      description: "",
-      price: "",
-      quantity: "",
-    });
+  const handleReset = () => {
+    if (
+      window.confirm("Restore the original menu? Your changes will be lost.")
+    ) {
+      resetMenu();
+      toast.success("Menu restored");
+    }
   };
 
   return (
-    <Container>
-      <Typography variant="h3" sx={{ m: 4, textAlign: "center" }}>
-        Manage Menu
-      </Typography>
+    <>
+      <Box sx={{ mb: 2, display: "flex", gap: 1 }}>
+        <Button
+          variant="contained"
+          color="warning"
+          onClick={() => setForm(emptyItem)}
+        >
+          Add item
+        </Button>
+        <Button onClick={handleReset}>Restore original menu</Button>
+      </Box>
 
-      <Button
-        variant="contained"
-        color="warning"
-        onClick={() => setOpen(!open)}
+      <RecordsTable
+        title="Manage menu"
+        empty="The menu is empty"
+        rows={menu}
+        columns={[
+          {
+            label: "Image",
+            render: (item) => (
+              <Avatar
+                src={getImage(item.image)}
+                alt={item.name}
+                variant="rounded"
+                sx={{ width: 56, height: 56 }}
+              />
+            ),
+          },
+          { label: "Name", render: (item) => item.name },
+          { label: "Description", render: (item) => item.description },
+          { label: "Price", render: (item) => `$${item.price.toFixed(2)}` },
+          {
+            label: "Actions",
+            render: (item) => (
+              <Box sx={{ display: "flex" }}>
+                <Button onClick={() => setForm(item)}>Edit</Button>
+                <Button color="error" onClick={() => handleDelete(item)}>
+                  Delete
+                </Button>
+              </Box>
+            ),
+          },
+        ]}
+      />
+
+      <Dialog
+        open={Boolean(form)}
+        onClose={() => setForm(null)}
+        fullWidth
+        maxWidth="xs"
       >
-        {open ? "Cancel" : "Add New"}
-      </Button>
-
-      <TableContainer component={Paper} sx={{ mt: 3 }}>
-        <Table>
-          {/* HEADER */}
-          <TableHead>
-            <TableRow>
-              <TableCell>#</TableCell>
-              <TableCell>Image</TableCell>
-              <TableCell>Name</TableCell>
-              <TableCell>Description</TableCell>
-              <TableCell>Price</TableCell>
-              <TableCell>Quantity</TableCell>
-              <TableCell>Actions</TableCell>
-            </TableRow>
-          </TableHead>
-
-          <TableBody>
-            {/* DATA */}
-            {pizzaMenu.map((pizza) => (
-              <TableRow key={pizza.id}>
-                <TableCell>{pizza.id}</TableCell>
-
-                {/* IMAGE */}
-                <TableCell>
-                  {editeId === pizza.id ? (
-                    <TextField
-                      value={updateItem.image}
-                      onChange={(e) =>
-                        setUpdateItem({
-                          ...updateItem,
-                          image: e.target.value,
-                        })
-                      }
-                    />
-                  ) : (
-                    <Avatar
-                      src={pizza.image}
-                      variant="rounded"
-                      sx={{ width: 50, height: 50 }}
-                    />
-                  )}
-                </TableCell>
-
-                {/* NAME */}
-                <TableCell>
-                  {editeId === pizza.id ? (
-                    <TextField
-                      value={updateItem.name}
-                      onChange={(e) =>
-                        setUpdateItem({
-                          ...updateItem,
-                          name: e.target.value,
-                        })
-                      }
-                    />
-                  ) : (
-                    pizza.name
-                  )}
-                </TableCell>
-
-                {/* DESCRIPTION */}
-                <TableCell>
-                  {editeId === pizza.id ? (
-                    <TextField
-                      value={updateItem.description}
-                      onChange={(e) =>
-                        setUpdateItem({
-                          ...updateItem,
-                          description: e.target.value,
-                        })
-                      }
-                    />
-                  ) : (
-                    pizza.description
-                  )}
-                </TableCell>
-
-                {/* PRICE */}
-                <TableCell>
-                  {editeId === pizza.id ? (
-                    <TextField
-                      value={updateItem.price}
-                      onChange={(e) =>
-                        setUpdateItem({
-                          ...updateItem,
-                          price: e.target.value,
-                        })
-                      }
-                    />
-                  ) : (
-                    pizza.price
-                  )}
-                </TableCell>
-
-                {/* QUANTITY */}
-                <TableCell>
-                  {editeId === pizza.id ? (
-                    <TextField
-                      value={updateItem.quantity}
-                      onChange={(e) =>
-                        setUpdateItem({
-                          ...updateItem,
-                          quantity: e.target.value,
-                        })
-                      }
-                    />
-                  ) : (
-                    pizza.quantity
-                  )}
-                </TableCell>
-
-                {/* ACTIONS */}
-                <TableCell>
-                  {editeId === pizza.id ? (
-                    <Button onClick={handleSaveUpdate} variant="contained">
-                      Save
-                    </Button>
-                  ) : (
-                    <Stack direction="row" spacing={1}>
-                      <Button
-                        variant="contained"
-                        onClick={() => handleUpdate(pizza)}
-                      >
-                        Edit
-                      </Button>
-
-                      <Button
-                        variant="contained"
-                        color="error"
-                        onClick={() => handleDelete(pizza.id)}
-                      >
-                        Delete
-                      </Button>
-                    </Stack>
-                  )}
-                </TableCell>
-              </TableRow>
+        <form onSubmit={handleSubmit}>
+          <DialogTitle>{form?.id ? "Edit item" : "Add item"}</DialogTitle>
+          <DialogContent>
+            {fields.map(({ name, label, type }) => (
+              <TextField
+                key={name}
+                required
+                fullWidth
+                margin="dense"
+                label={label}
+                type={type || "text"}
+                value={form?.[name] ?? ""}
+                onChange={(e) => setForm({ ...form, [name]: e.target.value })}
+                slotProps={{
+                  htmlInput: type === "number" ? { min: 0, step: "0.01" } : {},
+                }}
+              />
             ))}
-
-            {/* ADD NEW ROW */}
-            {open && (
-              <TableRow>
-                <TableCell>#</TableCell>
-
-                <TableCell>
-                  <TextField
-                    value={newItem.image || ""}
-                    onChange={(e) =>
-                      setNewItem({ ...newItem, image: e.target.value })
-                    }
-                  />
-                </TableCell>
-
-                <TableCell>
-                  <TextField
-                    value={newItem.name || ""}
-                    onChange={(e) =>
-                      setNewItem({ ...newItem, name: e.target.value })
-                    }
-                  />
-                </TableCell>
-
-                <TableCell>
-                  <TextField
-                    value={newItem.description || ""}
-                    onChange={(e) =>
-                      setNewItem({ ...newItem, description: e.target.value })
-                    }
-                  />
-                </TableCell>
-
-                <TableCell>
-                  <TextField
-                    value={newItem.price || ""}
-                    onChange={(e) =>
-                      setNewItem({ ...newItem, price: e.target.value })
-                    }
-                  />
-                </TableCell>
-
-                <TableCell>
-                  <TextField
-                    value={newItem.quantity || ""}
-                    onChange={(e) =>
-                      setNewItem({ ...newItem, quantity: e.target.value })
-                    }
-                  />
-                </TableCell>
-
-                <TableCell>
-                  <Button variant="contained" onClick={handleSave}>
-                    Save
-                  </Button>
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </TableContainer>
-    </Container>
+            <Typography variant="caption" sx={{ color: "text.secondary" }}>
+              Built-in photos use a short name, such as menue2. For your own
+              photo, paste its URL.
+            </Typography>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setForm(null)}>Cancel</Button>
+            <Button type="submit" variant="contained" color="warning">
+              Save
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+    </>
   );
 }
-
-export default MenuManage;
